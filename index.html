@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Board Learning Hub | F-D-B-M Support</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f3d68;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --badge-main: #dcfce7;
+      --badge-main-text: #166534;
+      --badge-rnd: #fef3c7;
+      --badge-rnd-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 24px 20px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    .board-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0;
+      margin-top: 12px;
+    }
+
+    .board-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .board-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .board-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .board-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .badge-main { background: var(--badge-main); color: var(--badge-main-text); }
+    .badge-rnd { background: var(--badge-rnd); color: var(--badge-rnd-text); }
+    .badge-std { background: var(--accent-soft); color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .info-box h4 {
+      margin: 0 0 8px;
+      color: var(--primary);
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    pre {
+      margin: 0;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.86rem;
+      white-space: pre;
+    }
+
+    ul { margin: 6px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+
+    .cta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--accent-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-top: 12px;
+    }
+
+    .cta-link {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 20px 16px 32px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Multi-Board Learning Hub</h1>
+      <p>คลังสื่อการเรียนรู้เฉพาะบอร์ดสำหรับขั้น Build & Mission (F-D-B-M Instructional Model)</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="board-nav" id="boardNav" aria-label="เลือกบอร์ด"></nav>
+    <section class="card" id="boardContent"></section>
+
+    <div class="cta-bar">
+      <div>
+        <strong>ขั้นที่ 4: Mission & Mastery</strong> — วิ่งจบครบ 1 รอบสนามแล้ว พร้อมส่งโค้ดและคลิปวิดีโอหรือยัง?
+      </div>
+      <a class="cta-link" href="#submission-placeholder" onclick="alert('เชื่อมโยงกับ Web App 2: Code & Mission Submission ในขั้นตอนถัดไปครับ'); return false;">
+        ไปหน้าส่งโค้ดและภารกิจ (Web App 2)
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    F-D-B-M Model Support Ecosystem • GitHub Pages Ready
+  </footer>
+
+  <script>
+    const BOARDS = [
+      {
+        id: "ipst-wifi",
+        name: "IPST-WiFi",
+        badge: "บอร์ดหลัก",
+        badgeClass: "badge-main",
+        summary: "บอร์ดหลักของห้องเรียนและชุมนุม เหมาะสำหรับเรียนรู้ทั้ง On-board และต่อเซนเซอร์/มอเตอร์ภายนอกเพื่อภารกิจเดินตามเส้น",
+        power: "ตรวจสอบแรงดันแบตเตอรี่และขั้วไฟให้ตรงตามคู่มือ INEX ก่อนจ่ายไฟเข้าบอร์ด",
+        caution: "ระวังต่อเซนเซอร์หรือมอเตอร์ผิดพิน/กลับขั้ว และตรวจสอบพอร์ต USB/Serial ก่อนอัปโหลดโค้ดทุกครั้ง",
+        pinout: [
+          "ระบุพอร์ต Digital / Analog / Motor ของบอร์ด IPST-WiFi ที่ใช้บ่อยในห้องเรียน (สามารถแทรกรูปผังพินจริงของ INEX ได้ที่นี่)",
+          "จับคู่พินเซนเซอร์ตรวจจับเส้น (ซ้าย-กลาง-ขวา) และพินควบคุมมอเตอร์ซ้าย-ขวาให้ตรงกับแบบที่ร่างไว้ในขั้น Design"
+        ],
+        starterCode: `// โครงร่างโค้ดตั้งต้น: หุ่นยนต์เดินตามเส้น (IPST-WiFi)
+// ปรับชื่อฟังก์ชันพินมอเตอร์และเซนเซอร์ให้ตรงกับไลบรารีที่ติดตั้งในเครื่อง
+
+int leftSensor = 0;
+int rightSensor = 0;
+int threshold = 500; // ค่าเกณฑ์แบ่งพื้นขาว-ดำ (ปรับจูนตามสภาพแสงสนามจริง)
+
+void setup() {
+  Serial.begin(115200);
+  // ตั้งค่าเริ่มต้นมอเตอร์และเซนเซอร์ของบอร์ด IPST-WiFi ที่นี่
+}
+
+void loop() {
+  // 1. อ่านค่าเซนเซอร์ซ้าย-ขวา
+  // leftSensor = analogRead(...);
+  // rightSensor = analogRead(...);
+
+  // 2. ตัดสินใจเคลื่อนที่ตามอัลกอริทึมเดินตามเส้น
+  // เดินหน้าเมื่ออยู่บนเส้น / เลี้ยวซ้าย-ขวาเมื่อเซนเซอร์จับเส้นขอบ
+  delay(20);
+}`,
+        faq: [
+          "อัปโหลดโค้ดไม่ผ่าน: เช็กสาย USB, เลือกบอร์ดและ COM Port ให้ถูกต้อง และปิดโปรแกรมอื่นที่เปิดพอร์ตค้างไว้",
+          "หุ่นยนต์วิ่งแกว่งหรือหลุดเส้น: ลองอ่านค่าเซนเซอร์จริงบนพื้นขาวและเส้นดำในสนาม แล้วปรับค่า threshold และความเร็วมอเตอร์ทีละนิด"
+        ]
+      },
+      {
+        id: "pop-32",
+        name: "POP-32",
+        badge: "บอร์ดควบคุม",
+        badgeClass: "badge-std",
+        summary: "บอร์ดตระกูล POP จาก INEX สำหรับนักเรียนที่ถนัดหรือต้องการทดลองใช้งานชุดคำสั่งและพอร์ตของตระกูล POP",
+        power: "ใช้แหล่งจ่ายไฟตามสเปกบอร์ด POP-32",
+        caution: "ตรวจสอบแรงดันสัญญาณลอจิกของเซนเซอร์ภายนอกก่อนเชื่อมต่อ",
+        pinout: [
+          "ตรวจสอบพอร์ตอินพุต-เอาต์พุตและช่องต่อมอเตอร์ของ POP-32",
+          "จดบันทึกพินที่ใช้เชื่อมต่อเซนเซอร์ตรวจจับเส้นเพื่อใช้เขียนโค้ดในขั้น Mission"
+        ],
+        starterCode: `// โครงร่างโค้ดตั้งต้น: POP-32 Line Follower Starter
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  // อ่านค่าเซนเซอร์และควบคุมมอเตอร์บนบอร์ด POP-32
+}`,
+        faq: [
+          "ต่อวงจรแล้วบอร์ดไม่ทำงาน: ตรวจสอบสวิตช์ไฟและแรงดันแบตเตอรี่ก่อนแก้โค้ด"
+        ]
+      },
+      {
+        id: "pop-7",
+        name: "POP-7",
+        badge: "บอร์ดควบคุม",
+        badgeClass: "badge-std",
+        summary: "บอร์ด POP-7 สำหรับฝึกเขียนโค้ดควบคุมหุ่นยนต์และอุปกรณ์ต่อพ่วง",
+        power: "ใช้แหล่งจ่ายไฟตามสเปก POP-7",
+        caution: "หลีกเลี่ยงการลัดวงจรขาไฟเลี้ยงกับกราวด์ขณะปรับแต่งสายไฟ",
+        pinout: [
+          "ระบุพอร์ตเซนเซอร์และพอร์ตขับมอเตอร์ของ POP-7"
+        ],
+        starterCode: `// โครงร่างโค้ดตั้งต้น: POP-7 Starter
+void setup() {
+}
+
+void loop() {
+}`,
+        faq: [
+          "มอเตอร์หมุนกลับทาง: สลับขั้วสายมอเตอร์หรือปรับทิศทางในโค้ด"
+        ]
+      },
+      {
+        id: "kidbright32ip",
+        name: "KidBright32iP",
+        badge: "บอร์ดควบคุม",
+        badgeClass: "badge-std",
+        summary: "บอร์ดตระกูล KidBright ที่นักเรียนหลายคนมีพื้นฐานหรือคุ้นเคยจากการเรียนโค้ดดิ้งมาก่อน",
+        power: "จ่ายไฟผ่านพอร์ต USB หรือชุดจ่ายไฟตามสเปกบอร์ด",
+        caution: "ตรวจสอบขาที่ใช้งานร่วมกับโมดูล/เซนเซอร์ภายนอกให้ชัดเจน",
+        pinout: [
+          "ตรวจสอบพิน I/O และพอร์ตเชื่อมต่อของ KidBright32iP สำหรับต่อเซนเซอร์และชุดขับเคลื่อน"
+        ],
+        starterCode: `// โครงร่างโค้ดตั้งต้น: KidBright32iP Starter
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+}`,
+        faq: [
+          "เลือกใช้เมื่อผู้เรียนมีพื้นฐานบอร์ดนี้และต้องการต่อยอดสู่ภารกิจหุ่นยนต์"
+        ]
+      },
+      {
+        id: "ax-wifi",
+        name: "AX-WiFi",
+        badge: "บอร์ดควบคุม",
+        badgeClass: "badge-std",
+        summary: "บอร์ด AX-WiFi สำหรับผู้เรียนที่เลือกใช้ตามความถนัดหรือโจทย์ที่ต้องการการเชื่อมต่อ",
+        power: "ตรวจสอบแรงดันไฟเลี้ยงให้ตรงกับสเปกของ AX-WiFi",
+        caution: "ระวังการจ่ายไฟเกินพิกัดให้กับพอร์ตสัญญาณ",
+        pinout: [
+          "ระบุพอร์ตเซนเซอร์และพอร์ตมอเตอร์ของ AX-WiFi"
+        ],
+        starterCode: `// โครงร่างโค้ดตั้งต้น: AX-WiFi Starter
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+}`,
+        faq: [
+          "ตรวจสอบการตั้งค่าพอร์ตและไลบรารีของบอร์ดให้ตรงรุ่น"
+        ]
+      },
+      {
+        id: "microbit",
+        name: "Micro:bit",
+        badge: "บอร์ดควบคุม",
+        badgeClass: "badge-std",
+        summary: "บอร์ดขนาดกะทัดรัดที่นักเรียนจำนวนมากคุ้นเคย เหมาะสำหรับผู้ที่ถนัดการเริ่มต้นและต่อยอดสู่ชุดขับเคลื่อน",
+        power: "ใช้แบตเตอรี่หรือแหล่งจ่ายไฟที่เหมาะสมกับชุดต่อพ่วง",
+        caution: "ระวังการช็อตระหว่างแผ่นแพด/พินต่อพ่วง",
+        pinout: [
+          "ระบุขาพินที่นำมาเชื่อมต่อกับเซนเซอร์และชุดขับเคลื่อนหุ่นยนต์"
+        ],
+        starterCode: `// โครงร่างโค้ดตั้งต้น: Micro:bit Starter
+// ปรับตามเครื่องมือเขียนโค้ดที่นักเรียนถนัด`,
+        faq: [
+          "เช็กการเชื่อมต่อชุดขยายพอร์ต/มอเตอร์ก่อนทดสอบบนสนาม"
+        ]
+      },
+      {
+        id: "arduino-nano",
+        name: "Arduino Nano",
+        badge: "บอร์ดควบคุม",
+        badgeClass: "badge-std",
+        summary: "บอร์ดขนาดเล็กยอดนิยมสำหรับผู้เรียนที่ถนัดสาย Arduino และต้องการต่อวงจรยืดหยุ่น",
+        power: "5V / VIN ตามสเปกของ Arduino Nano และไดรเวอร์มอเตอร์",
+        caution: "ระวังกระแสจากมอเตอร์ย้อนเข้าบอร์ด ควรแยกไฟเลี้ยงมอเตอร์และตรวจสอบ Ground ร่วม",
+        pinout: [
+          "ระบุขา Digital / Analog PWM ที่ใช้ต่อเซนเซอร์ตรวจจับเส้นและไดรเวอร์มอเตอร์"
+        ],
+        starterCode: `// โครงร่างโค้ดตั้งต้น: Arduino Nano Starter
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+}`,
+        faq: [
+          "อัปโหลดไม่ได้: ลองสลับ Bootloader (Old Bootloader / ATmega328P) ใน Arduino IDE"
+        ]
+      },
+      {
+        id: "beam",
+        name: "BEAM",
+        badge: "บอร์ดควบคุม",
+        badgeClass: "badge-std",
+        summary: "บอร์ด/ชุดเรียนรู้สาย BEAM สำหรับศึกษาการสร้างหุ่นยนต์และวงจรควบคุมพื้นฐาน",
+        power: "ตรวจสอบแรงดันไฟของชุดวงจร BEAM ก่อนเปิดใช้งาน",
+        caution: "ตรวจสอบขั้วอุปกรณ์และจุดบัดกรี/จุดเชื่อมต่อให้แน่นหนา",
+        pinout: [
+          "บันทึกผังการเชื่อมต่อวงจรและจุดปรับแต่งของชุด BEAM"
+        ],
+        starterCode: `// โครงร่างบันทึกการปรับแต่ง / การทำงานของชุด BEAM
+// ปรับสมดุลโครงสร้าง เซนเซอร์ และการตอบสนองบนสนามทดสอบ`,
+        faq: [
+          "เน้นการสังเกตพฤติกรรมการเคลื่อนที่และการปรับแต่งเชิงกลไก/วงจร"
+        ]
+      },
+      {
+        id: "sypher-core",
+        name: "Sypher Core (จาก POP-X2)",
+        badge: "R&D / กำลังพัฒนา",
+        badgeClass: "badge-rnd",
+        summary: "บอร์ดที่กำลังพัฒนาต่อยอดจาก POP-X2 เพื่อนำมาใช้เป็นอีกทางเลือกในห้องหุ่นยนต์",
+        power: "อยู่ระหว่างการทดสอบสเปกไฟเลี้ยงและเสถียรภาพฮาร์ดแวร์",
+        caution: "เป็นบอร์ดขั้นพัฒนา/ต้นแบบ ควรทดสอบด้วยความระมัดระวังและจดบันทึกผลทุกครั้ง",
+        pinout: [
+          "เปรียบเทียบพินและฟังก์ชันที่อ้างอิง/พัฒนามาจาก POP-X2",
+          "บันทึกการทดลองต่อเซนเซอร์และมอเตอร์จริงเพื่อเก็บเป็นข้อมูล R&D"
+        ],
+        starterCode: `// โครงร่างโค้ดทดลอง: Sypher Core (อ้างอิงจาก POP-X2)
+// บันทึกเวอร์ชันการทดสอบและพินที่ทดลองใช้งานจริงที่นี่
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+}`,
+        faq: [
+          "หากพบจุดที่ต้องปรับปรุงทั้งฮาร์ดแวร์หรือโค้ด ให้บันทึกลงโน้ตพัฒนาบอร์ด Sypher Core"
+        ]
+      }
+    ];
+
+    let activeBoardId = BOARDS[0].id;
+    let activeTab = "overview";
+
+    function renderNav() {
+      const nav = document.getElementById("boardNav");
+      nav.innerHTML = BOARDS.map(b => `
+        <button class="board-btn ${b.id === activeBoardId ? "active" : ""}" onclick="selectBoard('${b.id}')">
+          ${b.name}
+        </button>
+      `).join("");
+    }
+
+    function selectBoard(id) {
+      activeBoardId = id;
+      activeTab = "overview";
+      renderNav();
+      renderContent();
+    }
+
+    function selectTab(tab) {
+      activeTab = tab;
+      renderContent();
+    }
+
+    function copyCode() {
+      const codeEl = document.getElementById("starterCodeBlock");
+      if (!codeEl) return;
+      navigator.clipboard.writeText(codeEl.innerText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        if (btn) {
+          btn.textContent = "คัดลอกแล้ว!";
+          setTimeout(() => (btn.textContent = "Copy โค้ด"), 1500);
+        }
+      });
+    }
+
+    function renderContent() {
+      const board = BOARDS.find(b => b.id === activeBoardId) || BOARDS[0];
+      const container = document.getElementById("boardContent");
+
+      let tabBody = "";
+      if (activeTab === "overview") {
+        tabBody = `
+          <div class="grid-2">
+            <div class="info-box">
+              <h4>จุดเด่นและการใช้งาน</h4>
+              <p>${board.summary}</p>
+            </div>
+            <div class="info-box">
+              <h4>แหล่งจ่ายไฟและข้อควรระวัง (ขั้น F & B)</h4>
+              <p><strong>ไฟเลี้ยง:</strong> ${board.power}</p>
+              <p><strong>ข้อควรระวัง:</strong> ${board.caution}</p>
+            </div>
+          </div>
+        `;
+      } else if (activeTab === "pinout") {
+        tabBody = `
+          <div class="info-box">
+            <h4>ผังขาและการเชื่อมต่อเซนเซอร์/มอเตอร์</h4>
+            <ul>${board.pinout.map(item => `<li>${item}</li>`).join("")}</ul>
+          </div>
+        `;
+      } else if (activeTab === "code") {
+        tabBody = `
+          <div class="code-wrap">
+            <button class="copy-btn" id="copyBtn" onclick="copyCode()">Copy โค้ด</button>
+            <pre id="starterCodeBlock">${escapeHtml(board.starterCode)}</pre>
+          </div>
+        `;
+      } else if (activeTab === "faq") {
+        tabBody = `
+          <div class="info-box">
+            <h4>จุดพบบ่อยและวิธีแก้ปัญหาเบื้องต้น</h4>
+            <ul>${board.faq.map(item => `<li>${item}</li>`).join("")}</ul>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="board-header">
+          <div>
+            <h2 style="margin:0;">
+              ${board.name}
+              <span class="badge ${board.badgeClass}">${board.badge}</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${activeTab === "overview" ? "active" : ""}" onclick="selectTab('overview')">ภาพรวม & ข้อควรระวัง</button>
+          <button class="tab-btn ${activeTab === "pinout" ? "active" : ""}" onclick="selectTab('pinout')">ผังขา / การต่อวงจร</button>
+          <button class="tab-btn ${activeTab === "code" ? "active" : ""}" onclick="selectTab('code')">โค้ดตั้งต้น (Starter Code)</button>
+          <button class="tab-btn ${activeTab === "faq" ? "active" : ""}" onclick="selectTab('faq')">จุดพบบ่อย (FAQ)</button>
+        </div>
+
+        ${tabBody}
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">");
+    }
+
+    renderNav();
+    renderContent();
+  </script>
+</body>
+</html>
